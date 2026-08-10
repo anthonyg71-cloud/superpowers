@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or creating or finalizing design specifications and Visual Design Locks, including when a selected mockup or existing HTML winner is presented as ready to lock."
 ---
 
 # Brainstorming Ideas Into Designs
@@ -205,8 +205,14 @@ is the whole process.
 
 - Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   - (User preferences for spec location override this default)
+- If the visual companion was used and designs were locked, include a **Design Lock** section in the spec:
+  - **Artifact table** — screen, state, theme, approved viewport, actual PNG pixel dimensions, committed PNG path, and capture tool family
+  - **Fidelity decision** — "match the approved screenshot as rendered" or a precisely bounded adaptation, naming the actual design-system sources
+  - **Authoritative sources** — repository paths plus the resolution of material conflicts between documentation, source tokens, generated output, and implementation
+  - **Load-bearing properties** — 3–7 plain-language bullets per screenshot naming what must survive implementation
+  - **Approval statement** — confirmation that the saved PNG itself was presented and approved
 - Use elements-of-style:writing-clearly-and-concisely skill if available
-- Commit the design document to git
+- Commit the design document to git, including approved PNG artifacts under `docs/superpowers/specs/assets/`
 
 **Spec Self-Review:**
 After writing the spec document, look at it with fresh eyes:
@@ -215,6 +221,7 @@ After writing the spec document, look at it with fresh eyes:
 2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
 3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
 4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
+5. **Design lock check:** If the spec has a Design Lock section, does every required PNG exist and open, do recorded image dimensions match, is every load-bearing viewport represented, are source paths valid, is the artifact safe to commit, and was the saved PNG itself approved? New locks must not cite HTML visual artifacts.
 
 Fix any issues inline. No need to re-review — just fix and move on.
 
@@ -248,3 +255,23 @@ A question about a UI topic is not automatically a visual question. "What does p
 
 If they agree to the companion, read the detailed guide before proceeding:
 `skills/brainstorming/visual-companion.md`
+
+**Existing-UI authority hard gate:** Before generating, pushing, showing, or
+describing a mockup as ready for a project with an existing UI, follow the
+detailed guide's existing-design-system discovery contract. If human-authored
+guidance, source tokens or generators, generated output, component or theme
+surfaces, or the live implementation materially disagree, STOP: describe the
+conflict and ask your human partner which source governs. Do not choose for them
+because a source is labeled `canonical`, `source of truth`, `generated`, or
+`stale`, or because it appears newer or earlier in the inspection order. No
+visual output or readiness claim occurs until your human partner resolves the
+conflict.
+
+**Design Lock capture hard gate:** A selected or rendered HTML mockup is not a
+completed Design Lock. Completing the lock requires equivalent screenshot
+capture and rendering validation under the detailed guide. If either is
+unavailable, STOP: the lock remains incomplete. Present exactly two choices and
+ask your human partner to choose: enable equivalent screenshot capture and
+validation and complete the lock, or explicitly proceed without a Design Lock.
+Do not choose for them, manufacture a PNG, use HTML as the lock artifact,
+describe screenshots as optional, or offer another fallback.

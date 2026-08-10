@@ -103,6 +103,32 @@ scripts/start-server.sh \
 
 Use `--url-host` to control what hostname is printed in the returned URL JSON.
 
+## Existing Design Systems
+
+Before writing the first mockup in a project that already has a UI, discover
+what should govern the design. Inspect, in order:
+
+1. **Human-authored guidance** — repository instructions, `STYLE.md`,
+   `STYLEGUIDE.md`, `DESIGN_SYSTEM.md`, brand or design-language documents,
+   accepted ADRs, and relevant product specifications.
+2. **Source tokens and generators** — Style Dictionary configuration and package
+   usage; source token JSON/YAML/JavaScript/TypeScript; semantic color,
+   typography, spacing, radius, elevation, and motion tokens; theme generators.
+   Treat generated platform output as corroboration, not an automatic authority.
+3. **Component and theme surfaces** — Tailwind or equivalent config, CSS custom
+   properties, theme modules, Storybook or another component catalog, shared
+   components, and analogous implemented screens.
+
+Compare documentation, source tokens, generated output, and live implementation.
+If they materially disagree, describe the conflict and ask which source governs
+before showing a mockup. Do not silently choose the first source found.
+
+Then ask whether mockups should follow the resolved existing system or explore a
+new direction. Embed the chosen real tokens in existing-system mockups; for a
+new direction or greenfield project, the approved screenshot seeds the design
+system. Record the decision and exact source paths for the spec's Design Lock.
+Lock time is a fallback discovery checkpoint, not the primary one.
+
 ## The Loop
 
 1. **Check server is alive**, then **write HTML** to a new file in `screen_dir`:
@@ -122,7 +148,7 @@ Use `--url-host` to control what hostname is printed in the returned URL JSON.
    - Merge with the user's terminal text to get the full picture
    - The terminal message is the primary feedback; `state_dir/events` provides structured interaction data
 
-4. **Iterate or advance** — if feedback changes current screen, write a new file (e.g., `layout-v2.html`). Only move to the next question when the current step is validated.
+4. **Iterate or advance** — if feedback changes current screen, write a new file (e.g., `layout-v2.html`). Only move to the next question when the current step is validated. When a visual choice is final, lock it — see **Locking a Design** below.
 
 5. **Unload when returning to terminal** — when the next step doesn't need the browser (e.g., a clarifying question, a tradeoff discussion), push a waiting screen to clear the stale content:
 
@@ -268,6 +294,41 @@ When the user clicks options in the browser, their interactions are recorded to 
 The full event stream shows the user's exploration path — they may click multiple options before settling. The last `choice` event is typically the final selection, but the pattern of clicks can reveal hesitation or preferences worth asking about.
 
 If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser — use only their terminal text.
+
+## Locking a Design
+
+When a visual choice is finalized for a screen, lock the rendered result so it
+survives into the spec, plan, and implementation:
+
+1. **Push a winner-only fragment.** Remove option choosers, selection handlers,
+   and comparison chrome. Wrap the complete approved screen in exactly one
+   `<main data-design-lock-root>` element and have the user validate the live
+   rendering.
+2. **Check screenshot capability.** The harness must be able to navigate to the
+   authenticated Companion URL, set a deterministic viewport, verify readiness,
+   capture the design root as PNG, save it into the repo, and present the saved
+   PNG. Playwright MCP is one valid implementation; equivalent browser tooling
+   is allowed. Do not install a browser package or use an OS-level manual crop.
+3. **Capture each required condition.** Set the approved viewport, theme, and
+   state; wait for fonts; require every image to load with nonzero dimensions;
+   require one nonempty design root; disable motion without changing layout; and
+   capture only the root as lossless PNG at CSS-pixel scale.
+4. **Save and verify.** Write
+   `docs/superpowers/specs/assets/YYYY-MM-DD-topic/screen--state--WIDTHxHEIGHT.png`.
+   Verify PNG readability, actual pixel dimensions, crop, blank regions, missing
+   assets, and commit safety. Never persist the authenticated URL or token.
+5. **Approve the artifact.** Present the exact saved PNG to the user. The lock is
+   complete only after that PNG is explicitly approved. Capture another viewport
+   only when its responsive behavior is declared load-bearing.
+6. **Record the contract.** Commit approved PNGs with the spec and record paths,
+   viewport and PNG dimensions, theme, state, capture tool family, fidelity,
+   authoritative sources, approval, and 3–7 load-bearing properties per image.
+
+If screenshot capability or rendering validation is unavailable, state that the
+lock is incomplete. Offer to enable equivalent capture or explicitly proceed
+without a Design Lock; there is no HTML fallback. Pre-commit changes replace the
+pending PNG and require fresh approval. Post-commit changes create a versioned
+PNG and update the spec.
 
 ## Design Tips
 
